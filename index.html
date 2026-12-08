@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#160810">
+  <title>A Little More Love, Every Time</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #160810;
+      --pink: #ff668f;
+      --rose: #ff9bb5;
+      --cream: #fff0f3;
+      --muted: #cbaab5;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100svh;
+      overflow-x: hidden;
+      color: var(--cream);
+      font-family: ui-serif, Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(105, 22, 55, .38), transparent 55%),
+        radial-gradient(ellipse at 12% 90%, rgba(87, 18, 48, .22), transparent 45%),
+        linear-gradient(145deg, #10060c, #210c17 55%, #12070d);
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0; pointer-events: none; opacity: .2;
+      background-image: radial-gradient(#fff 0.55px, transparent .7px);
+      background-size: 38px 38px;
+      mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+    }
+    .shell {
+      min-height: 100svh; width: min(100%, 760px); margin: auto;
+      padding: max(28px, env(safe-area-inset-top)) 22px max(30px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; isolation: isolate;
+    }
+    .eyebrow {
+      color: #e8a0b5; text-transform: uppercase; letter-spacing: .23em;
+      font: 10px/1.5 system-ui, sans-serif; text-align: center;
+    }
+    h1 {
+      margin: 13px 0 10px; font-weight: 400; line-height: 1.12;
+      font-size: clamp(34px, 8vw, 56px); text-align: center;
+      letter-spacing: -.035em;
+    }
+    h1 em { color: var(--rose); font-weight: 400; }
+    .intro, .prompt {
+      color: var(--muted); text-align: center; line-height: 1.65;
+      font-size: clamp(15px, 3.8vw, 17px); max-width: 440px; margin: 0 auto;
+    }
+    .visual {
+      width: min(100%, 490px); height: clamp(270px, 66vw, 410px);
+      margin: 2px auto 0; position: relative; display: grid; place-items: center;
+    }
+    svg { width: 100%; height: 100%; overflow: visible; }
+    .heart-glow {
+      fill: rgba(255, 69, 119, .07); stroke: #ff6c94; stroke-width: 1.9;
+      stroke-linecap: round; stroke-linejoin: round;
+      filter: drop-shadow(0 0 5px rgba(255, 75, 125, .9)) drop-shadow(0 0 20px rgba(255, 40, 105, .55));
+      transition: opacity .4s ease;
+    }
+    .heart-core { fill: none; stroke: #ffd2df; stroke-width: .8; opacity: .72; }
+    .heart-halo {
+      fill: none; stroke: rgba(255, 91, 139, .18); stroke-width: 12;
+      filter: blur(9px);
+    }
+    .spark { fill: #ffd5e0; filter: drop-shadow(0 0 5px #ff8cab); opacity: .8; }
+    .controls { width: min(100%, 420px); margin-top: -3px; }
+    .prompt { margin-bottom: 22px; color: #f4cbd6; }
+    .range-wrap { position: relative; padding: 0 2px; }
+    input[type=range] {
+      appearance: none; width: 100%; height: 4px; border-radius: 99px; outline: none;
+      background: linear-gradient(90deg, #ff6c94 var(--progress, 0%), rgba(255,255,255,.17) var(--progress, 0%));
+      cursor: pointer; touch-action: pan-y;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      appearance: none; width: 25px; height: 25px; border-radius: 50%;
+      background: #fff0f4; border: 2px solid #ff8eaa;
+      box-shadow: 0 0 0 6px rgba(255, 105, 146, .12), 0 0 18px rgba(255, 85, 130, .7);
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 21px; height: 21px; border-radius: 50%;
+      background: #fff0f4; border: 2px solid #ff8eaa;
+      box-shadow: 0 0 0 6px rgba(255, 105, 146, .12), 0 0 18px rgba(255, 85, 130, .7);
+    }
+    .range-labels {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 8px; margin: 18px auto 0; width: 100%; text-align: center;
+    }
+    .range-labels .start-label {
+      color: #b98d9d; font: 10px system-ui, sans-serif;
+      letter-spacing: .16em; text-transform: uppercase;
+    }
+    .range-labels .end-label {
+      display: block; max-width: 100%; padding: 0 8px;
+      color: #ffd1de; font: 600 clamp(13px, 3.7vw, 16px)/1.45 system-ui, sans-serif;
+      letter-spacing: .075em; text-transform: uppercase;
+      text-wrap: balance;
+      text-shadow: 0 0 15px rgba(255, 111, 153, .28);
+    }
+    .status {
+      text-align: center; min-height: 28px; margin-top: 18px;
+      color: #f5b7c9; font-size: 14px; letter-spacing: .025em;
+      transition: opacity .25s ease;
+    }
+    .value { color: #ffb0c4; font-variant-numeric: tabular-nums; }
+    .finale {
+      display: none; width: min(100%, 580px); text-align: center;
+      animation: rise 1.3s ease both; padding: 0 8px;
+    }
+    .finale.show { display: block; }
+    .finale .infinity {
+      color: #ff8eaa; font: 90px/1 Georgia, serif; margin: -5px 0 18px;
+      text-shadow: 0 0 24px rgba(255, 87, 135, .65);
+      animation: breathe 3.2s ease-in-out infinite;
+    }
+    .line-one {
+      color: #ffe5ec; font-size: clamp(23px, 5.6vw, 34px);
+      line-height: 1.35; font-weight: 400; margin: 0 auto 23px;
+    }
+    .line-two {
+      color: #ff9db7; font-size: clamp(27px, 6.5vw, 41px);
+      line-height: 1.25; font-style: italic; font-weight: 400; margin: 0 auto;
+      animation: softGlow 3s ease-in-out infinite;
+    }
+    .signature {
+      color: #cda6b3; font: 11px system-ui, sans-serif; letter-spacing: .16em;
+      text-transform: uppercase; margin-top: 35px;
+    }
+    .restart {
+      margin-top: 27px; border: 1px solid rgba(255, 166, 190, .35);
+      color: #f8cbd7; background: rgba(255,255,255,.035); border-radius: 99px;
+      padding: 11px 19px; font: 12px system-ui, sans-serif; letter-spacing: .06em;
+      cursor: pointer; transition: background .2s ease, transform .2s ease;
+    }
+    .restart:active { transform: scale(.97); }
+    .restart:hover { background: rgba(255,255,255,.09); }
+    .footer {
+      color: rgba(226, 180, 195, .48); font: 10px system-ui, sans-serif;
+      letter-spacing: .1em; text-align: center; margin-top: 28px;
+    }
+    .hidden { display: none !important; }
+    .particle {
+      position: fixed; pointer-events: none; z-index: -1; color: #ff9db8;
+      text-shadow: 0 0 12px #ff4f85; animation: floatUp var(--dur) linear forwards;
+      opacity: 0;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes breathe { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.08); opacity: 1; } }
+    @keyframes softGlow { 0%,100% { text-shadow: 0 0 8px rgba(255,105,150,.12); } 50% { text-shadow: 0 0 24px rgba(255,105,150,.38); } }
+    @keyframes floatUp { 0% { transform: translateY(0) scale(.7) rotate(0); opacity: 0; } 15% { opacity: .7; } 100% { transform: translateY(-115vh) scale(1.25) rotate(25deg); opacity: 0; } }
+    @media (max-height: 700px) {
+      .shell { padding-top: 22px; padding-bottom: 20px; }
+      .visual { height: 250px; }
+      h1 { font-size: 36px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section id="experience" aria-live="polite">
+      <div class="eyebrow">A little experiment in love</div>
+      <h1>A Little More Love,<br><em>Every Time.</em></h1>
+      <p class="intro">Some things are difficult to measure.<br>But let's try anyway.</p>
+
+      <div class="visual" id="visual">
+        <svg viewBox="-190 -175 380 350" role="img" aria-label="A glowing mathematical heart that grows as the slider moves">
+          <defs>
+            <radialGradient id="heartFill" cx="50%" cy="40%" r="65%">
+              <stop offset="0%" stop-color="#ff7b9f" stop-opacity=".22"/>
+              <stop offset="100%" stop-color="#e52360" stop-opacity=".015"/>
+            </radialGradient>
+          </defs>
+          <g id="heartGroup">
+            <path id="halo" class="heart-halo" d=""/>
+            <path id="heart" class="heart-glow" fill="url(#heartFill)" d=""/>
+            <path id="heartInner" class="heart-core" d=""/>
+          </g>
+          <g id="stars">
+            <circle class="spark" cx="-115" cy="-72" r="1.8"/>
+            <circle class="spark" cx="126" cy="-45" r="1.4"/>
+            <circle class="spark" cx="98" cy="105" r="1.5"/>
+            <circle class="spark" cx="-130" cy="87" r="1.2"/>
+            <circle class="spark" cx="0" cy="-145" r="1.5"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="controls" id="controls">
+        <p class="prompt" id="promptText">How much do you think I love you?</p>
+        <div class="range-wrap">
+          <input id="loveSlider" type="range" min="0" max="100" value="0" step="1"
+                 aria-label="Increase the size of the heart" />
+        </div>
+        <div class="range-labels"><span class="start-label">A little</span><span class="end-label">As much as the universe can hold</span></div>
+        <div class="status" id="status">Move the slider to begin <span class="value">♡</span></div>
+      </div>
+    </section>
+
+    <section class="finale" id="finale" aria-live="polite">
+      <div class="infinity">∞</div>
+      <p class="line-one">Turns out, even mathematics cannot measure how much I love you.</p>
+      <p class="line-two">Of all the things in this universe, you are my favourite Divya!</p>
+      <div class="signature">Grateful for your existence always! ♥</div>
+      <button class="restart" id="restart" type="button">Experience it again</button>
+    </section>
+    <div class="footer" id="footer">MADE WITH LOVE · NO FORMULA REQUIRED</div>
+  </main>
+
+  <script>
+    const slider = document.getElementById('loveSlider');
+    const heart = document.getElementById('heart');
+    const halo = document.getElementById('halo');
+    const inner = document.getElementById('heartInner');
+    const group = document.getElementById('heartGroup');
+    const status = document.getElementById('status');
+    const promptText = document.getElementById('promptText');
+    const controls = document.getElementById('controls');
+    const experience = document.getElementById('experience');
+    const finale = document.getElementById('finale');
+    const footer = document.getElementById('footer');
+    const restart = document.getElementById('restart');
+
+    // Classic parametric heart curve, sampled smoothly and scaled around its centre.
+    function heartPath(scale) {
+      const pts = [];
+      const count = 420;
+      for (let i = 0; i <= count; i++) {
+        const t = (Math.PI * 2 * i) / count;
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+        // SVG's y-axis points down; flip y to make the heart upright.
+        pts.push([x * scale, -y * scale]);
+      }
+      return pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ') + ' Z';
+    }
+
+    function update() {
+      const v = Number(slider.value);
+      const scale = 0.02 + (v / 100) * 4.05;
+      const d = heartPath(scale);
+      heart.setAttribute('d', d);
+      halo.setAttribute('d', d);
+      inner.setAttribute('d', heartPath(scale * .965));
+      slider.style.setProperty('--progress', `${v}%`);
+
+      // The opening question transforms into little love-notes as she moves the slider.
+      const messages = [
+        [0, 'How much do you think I love you?'],
+        [1, 'A little more…'],
+        [20, 'A little more than a little.'],
+        [40, 'My heart is getting bigger.'],
+        [60, 'Still nowhere near enough.'],
+        [80, 'There is so much more.'],
+        [95, 'Keep going… ♥']
+      ];
+      let message = messages[0][1];
+      for (const [threshold, text] of messages) if (v >= threshold) message = text;
+      promptText.textContent = message;
+      status.textContent = v === 0 ? 'Move the slider to begin ♡' : ' ';
+
+      if (v >= 100) {
+        window.setTimeout(showFinale, 450);
+      }
+    }
+
+    let finished = false;
+    function showFinale() {
+      if (finished) return;
+      finished = true;
+      controls.classList.add('hidden');
+      document.querySelector('.visual').classList.add('hidden');
+      document.querySelector('.intro').classList.add('hidden');
+      document.querySelector('h1').classList.add('hidden');
+      document.querySelector('.eyebrow').classList.add('hidden');
+      finale.classList.add('show');
+      footer.classList.add('hidden');
+      burstParticles();
+    }
+
+    function burstParticles() {
+      const symbols = ['♥', '✦', '·'];
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement('span');
+        p.className = 'particle';
+        p.textContent = symbols[i % symbols.length];
+        p.style.left = `${Math.random() * 100}vw`;
+        p.style.top = `${65 + Math.random() * 35}vh`;
+        p.style.setProperty('--dur', `${5 + Math.random() * 5}s`);
+        p.style.fontSize = `${9 + Math.random() * 13}px`;
+        document.body.appendChild(p);
+        window.setTimeout(() => p.remove(), 10500);
+      }
+    }
+
+    slider.addEventListener('input', update);
+    restart.addEventListener('click', () => {
+      finished = false;
+      finale.classList.remove('show');
+      controls.classList.remove('hidden');
+      document.querySelector('.visual').classList.remove('hidden');
+      document.querySelector('.intro').classList.remove('hidden');
+      document.querySelector('h1').classList.remove('hidden');
+      document.querySelector('.eyebrow').classList.remove('hidden');
+      footer.classList.remove('hidden');
+      slider.value = 0;
+      update();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    update();
+  </script>
+</body>
+</html>
